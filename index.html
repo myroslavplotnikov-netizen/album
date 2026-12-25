@@ -1,0 +1,13 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Альбом</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef0eb;color:#1f2b26;font:1.15rem/1.5 Georgia,serif}p{max-width:26rem;padding:1.5rem;text-align:center}</style></head><body><p id="m" role="status">Страница открывается…</p>
+<script>
+addEventListener('hashchange',()=>location.reload());
+(async()=>{const m=document.getElementById('m'),h=location.hash.slice(1);
+if(!/^[\w-]{43}$/.test(h)){m.textContent='Чтобы открыть страницу, нужна полная ссылка. Попросите прислать её ещё раз.';return}
+let d;try{const r=await fetch('data.bin',{cache:'no-cache'});if(!r.ok)throw 0;d=await r.arrayBuffer()}catch(e){m.textContent='Не удалось загрузить страницу. Проверьте интернет и обновите её.';return}
+if(!self.crypto||!crypto.subtle||!self.DecompressionStream){m.textContent='Этот браузер слишком старый. Откройте ссылку в свежем Chrome или Safari.';return}
+try{const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12));
+const t=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+document.open();document.write(t);document.close()}catch(e){m.textContent='Ссылка неполная или устарела. Попросите прислать новую.'}})()
+</script></body></html>
